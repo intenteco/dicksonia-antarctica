@@ -1,0 +1,210 @@
+{
+  "schema": "intenteco.species-production-receipt/v1",
+  "work_packet": "ECO-WP-10B",
+  "taxon": "dicksonia-antarctica",
+  "producer_cli": "C:\\Users\\Hp\\AppData\\Local\\Programs\\Webizen AI Synth\\synth.exe",
+  "quality_profile": "production16",
+  "production_run": "intenteco-dant-10b-r3",
+  "source": {
+    "path": "C:\\github\\eco-intent\\dicksonia-antarctica\\source\\dicksonia-antarctica.vibe",
+    "bytes": 528505,
+    "sha256": "38b7af5229d597fd6ebc21243d6796f61bdc60dc47efc7d860b8f52899b8d94d"
+  },
+  "actuation": {
+    "path": "C:\\github\\eco-intent\\dicksonia-antarctica\\source\\actuation.vibe",
+    "bytes": 12674,
+    "sha256": "9c0b6d45b96669cd7e5a19842e5bb76faba28a6c4a6dca95c80b814de515d0fc"
+  },
+  "inputs": [
+    {
+      "key": "taxon.q42",
+      "kind": "q42",
+      "path": "C:\\github\\eco-intent\\dicksonia-antarctica\\dist\\taxon.q42",
+      "bytes": 35166,
+      "sha256": "0432c9d8951a3371b137779da61d2440845b4096f19e8bbd7f3fc6d357e4e92f"
+    },
+    {
+      "key": "index.q42",
+      "kind": "q42",
+      "path": "C:\\github\\eco-intent\\dicksonia-antarctica\\dist\\index.q42",
+      "bytes": 8852,
+      "sha256": "e59a480460bcc0d85cbeaaf135c1b9b8bf10faeb03b91fd79d942c4aee0acf38"
+    }
+  ],
+  "hmc": {
+    "path": "C:\\github\\eco-intent\\dicksonia-antarctica\\dist\\dicksonia-antarctica.hmc",
+    "bytes": 38861088,
+    "sha256": "58aa5fff40f0fb6ae84f5fdcfda2b39f4c7492bec0b069bb58699d3aff454b9c"
+  },
+  "strict_reopen_hmc_sha256": "58aa5fff40f0fb6ae84f5fdcfda2b39f4c7492bec0b069bb58699d3aff454b9c",
+  "strict_replay_verified": true,
+  "resources": [
+    {
+      "key": "blueprint.svg",
+      "bytes": 88661,
+      "sha256": "9f6dcce65d779d7de0fc5d254abb73b5a07f74e53db9b3a8173eb6f9e7a12eb2"
+    },
+    {
+      "key": "caudex-albedo.png",
+      "bytes": 39969,
+      "sha256": "eb3884f73380f06c20b77378a232d02fc012e3f5cc4ad76b3a89dda85318d97b"
+    },
+    {
+      "key": "caudex-normal.png",
+      "bytes": 60473,
+      "sha256": "b34ecbe42554bf6862fc3231e0bc0f2b45eb56c696422fc2ac4a51f16b6ed1cb"
+    },
+    {
+      "key": "caudex-orm.png",
+      "bytes": 16971,
+      "sha256": "d2a67119e805ba194f0ed9405dedbe7b9dec916246d74f232bfb1b9d36644332"
+    },
+    {
+      "key": "dicksonia-antarctica-field.emf",
+      "bytes": 1777088,
+      "sha256": "4ef8207a8f28307189b5ee7cd5bab26d3fd7083006c9d84c627b0c1ce3238c27"
+    },
+    {
+      "key": "dicksonia-antarctica-pbr.10d",
+      "bytes": 31664208,
+      "sha256": "4a75be532b21ce4771f571908c1053a4f7763a9846d93f2efee997eb09e43942"
+    },
+    {
+      "key": "dicksonia-antarctica-substrate.m64",
+      "bytes": 16512,
+      "sha256": "8260ccee887c29a975376efa5ba6825125b5e58f4d3d8db7eeae306ee9fedbb0"
+    },
+    {
+      "key": "dicksonia-antarctica.10d",
+      "bytes": 4483208,
+      "sha256": "cd90153a7aab6a5ebf04e3089fb847a87c720dda568e01222d6c492d3fe648d2"
+    },
+    {
+      "key": "spectral-slice.png",
+      "bytes": 3580,
+      "sha256": "901dd2708ad9348a3095a387e44b10ec9b6026dae83d96ce6569e74913e7c408"
+    },
+    {
+      "key": "turnaround.png",
+      "bytes": 126552,
+      "sha256": "12783a585c2e866471549e460a4db5aa167902a920495da32f82fb9bfa6a778e"
+    }
+  ],
+  "native_review": {
+    "projection": {
+      "bounds_max": [
+        3.2745299339294434,
+        5.462699890136719,
+        3.076080083847046
+      ],
+      "bounds_min": [
+        -2.955430030822754,
+        -2.117994546890259,
+        -3.167907953262329
+      ],
+      "camera_aspect": 1.0,
+      "camera_distance": 16.411548614501953,
+      "camera_fit_margin": 1.0800000429153442,
+      "camera_target": [
+        0.15954995155334473,
+        1.67235267162323,
+        -0.0459139347076416
+      ],
+      "colors": "canonical-SurfaceReading",
+      "lighting": {
+        "ambient_intensity": 0.44999998807907104,
+        "clear_color": [
+          0.3400000035762787,
+          0.3400000035762787,
+          0.3400000035762787,
+          1.0
+        ],
+        "direct_intensity": 1.7999999523162842,
+        "environment_additive_fallback_rgb": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sun_direction": [
+          0.40824830532073975,
+          0.8164966106414795,
+          0.40824830532073975
+        ]
+      },
+      "materials": "canonical-MAT1",
+      "normals": "authored",
+      "requested_camera_distance": 16.411548614501953,
+      "screen_space_ao_available": true,
+      "screen_space_ao_radius_m": 0.05000000074505806,
+      "screen_space_ao_samples": 12,
+      "screen_space_ao_strength": 0.75,
+      "shadows_available": true,
+      "tangents": "absent-renderer-derived",
+      "texture_coordinates": "absent",
+      "triangle_count": 221064,
+      "vertex_count": 121662,
+      "vertical_tan_half_fov": 0.4142135679721832
+    },
+    "renderer": "QualiaDB webizen-render::VolumetricRenderer / PortalGpu native offscreen path",
+    "schema": "synth.native-10d-preview/v1",
+    "scope": "native readback PNG projection; not model acceptance or an adapter capability receipt",
+    "source": {
+      "bytes": 4483208,
+      "path": "\\\\?\\C:\\github\\synth\\production\\intenteco-dant-10b-r3\\dicksonia-antarctica.10d",
+      "sha256": "cd90153a7aab6a5ebf04e3089fb847a87c720dda568e01222d6c492d3fe648d2"
+    },
+    "textures": {
+      "status": "no HMC supplied; renderer fallback textures may be used"
+    },
+    "views": [
+      {
+        "bytes": 492336,
+        "camera_distance_applied": 16.411548614501953,
+        "camera_distance_requested": 16.411548614501953,
+        "camera_pitch": 0.2800000011920929,
+        "camera_target": [
+          0.15954995155334473,
+          1.67235267162323,
+          -0.0459139347076416
+        ],
+        "camera_yaw": 0.7200000286102295,
+        "file": "three-quarter-view-assumed.png",
+        "height": 2048,
+        "sha256": "92ed7041701446cf1792dd5d8f1369e6ee03aec5921354a5dd22b6d040344022",
+        "width": 2048
+      },
+      {
+        "bytes": 450248,
+        "camera_distance_applied": 16.411548614501953,
+        "camera_distance_requested": 16.411548614501953,
+        "camera_pitch": 0.11999999731779099,
+        "camera_target": [
+          0.15954995155334473,
+          1.67235267162323,
+          -0.0459139347076416
+        ],
+        "camera_yaw": 1.5707963705062866,
+        "file": "side-view-assumed.png",
+        "height": 2048,
+        "sha256": "9cf090af4d07177dc907e4b8aeb6965063276de94e81a022e8767fe532dd92b8",
+        "width": 2048
+      },
+      {
+        "bytes": 466984,
+        "camera_distance_applied": 16.411548614501953,
+        "camera_distance_requested": 16.411548614501953,
+        "camera_pitch": 0.11999999731779099,
+        "camera_target": [
+          0.15954995155334473,
+          1.67235267162323,
+          -0.0459139347076416
+        ],
+        "camera_yaw": 0.0,
+        "file": "front-view-assumed.png",
+        "height": 2048,
+        "sha256": "772137eafa5a37bd1957c730d2c22e040e3e28c84411b6e8c6f8ea9b74e70ced",
+        "width": 2048
+      }
+    ]
+  }
+}

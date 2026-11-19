@@ -1,0 +1,299 @@
+import "vibe:0.3/nquin" as nquin;
+import "vibe:0.1/math" as math;
+requires [capability("capability.invoke")];
+
+// Dicksonia antarctica Labill. (Soft Tree Fern)
+// Runtime Ontogeny, Gully Wind Harmonics, VPD Hydraulic Capacitance & Post-Fire Apical Crozier Flush Actuation Script
+// Work-Packet: ECO-WP-10B | Reference: ontology/taxon.ttl (InstanceState64, PO:* pteridophyte organs, apical crozier survival)
+
+let actuation_parity = nquin.wire.compute_wire_parity([68, 97, 110, 116, 65]);
+
+pure fn clamp01(x: f64) -> f64 {
+    if x < 0.0 { return 0.0; }
+    if x > 1.0 { return 1.0; }
+    return x;
+}
+
+pure fn lerp(a: f64, b: f64, t: f64) -> f64 {
+    return a + (b - a) * clamp01(t);
+}
+
+// Ontogenetic regime classification from InstanceState64.ontogenetic_age_norm [0.00..1.00]
+pure fn classify_ontogenetic_stage(age_norm: f64) -> string {
+    let a = clamp01(age_norm);
+    if a < 0.15 { return "gametophyte_juvenile_rosette"; }
+    if a < 0.45 { return "short_caudex_fern"; }
+    if a < 0.80 { return "mature_gully_tree_fern"; }
+    return "ancient_epiphyte_cloaked_veteran";
+}
+
+// Allometric curve evaluator for caudex height (m), caudex diameter (m),
+// tripinnate frond length (m), crown frond count, marcescent skirt weight,
+// epiphyte mantle cloak weight, and marginal bivalved sori fertility.
+pure fn evaluate_ontogeny(age_norm: f64, height_scale: f64, site_vigor: f64, vpd_droop: f64) {
+    let a = clamp01(age_norm);
+    let h_scale = 0.75 + 0.60 * clamp01((height_scale - 0.75) / 0.60);
+    let vigor = 0.35 + 0.90 * clamp01((site_vigor - 0.35) / 0.90);
+    let droop = clamp01(vpd_droop);
+    let stage = classify_ontogenetic_stage(a);
+
+    let caudex_height_m = if a < 0.15 {
+        lerp(0.0, 0.25, a / 0.15)
+    } else if a < 0.45 {
+        lerp(0.50, 2.50, (a - 0.15) / 0.30)
+    } else if a < 0.80 {
+        lerp(2.50, 7.50, (a - 0.45) / 0.35)
+    } else {
+        lerp(6.00, 12.00, (a - 0.80) / 0.20)
+    };
+
+    let caudex_diameter_m = if a < 0.15 {
+        lerp(0.04, 0.18, a / 0.15)
+    } else if a < 0.45 {
+        lerp(0.25, 0.45, (a - 0.15) / 0.30)
+    } else if a < 0.80 {
+        lerp(0.35, 0.65, (a - 0.45) / 0.35)
+    } else {
+        lerp(0.50, 0.80, (a - 0.80) / 0.20)
+    };
+
+    let frond_length_m = if a < 0.15 {
+        lerp(0.15, 1.20, a / 0.15)
+    } else if a < 0.45 {
+        lerp(1.20, 2.50, (a - 0.15) / 0.30)
+    } else if a < 0.80 {
+        lerp(2.00, 3.60, (a - 0.45) / 0.35)
+    } else {
+        lerp(2.50, 4.00, (a - 0.80) / 0.20)
+    };
+
+    let crown_frond_count = if a < 0.15 {
+        lerp(6.0, 12.0, a / 0.15)
+    } else if a < 0.45 {
+        lerp(12.0, 22.0, (a - 0.15) / 0.30)
+    } else if a < 0.80 {
+        lerp(20.0, 36.0, (a - 0.45) / 0.35)
+    } else {
+        lerp(24.0, 36.0, (a - 0.80) / 0.20)
+    };
+
+    let marcescent_skirt_weight = if a < 0.20 {
+        0.0
+    } else if a < 0.45 {
+        lerp(0.05, 0.45, (a - 0.20) / 0.25)
+    } else if a < 0.80 {
+        lerp(0.55, 0.95, (a - 0.45) / 0.35)
+    } else {
+        1.0
+    };
+
+    let epiphyte_cloak_weight = if a < 0.30 {
+        lerp(0.0, 0.08, a / 0.30)
+    } else if a < 0.80 {
+        lerp(0.10, 0.65, (a - 0.30) / 0.50)
+    } else {
+        lerp(0.75, 1.0, (a - 0.80) / 0.20)
+    };
+
+    let marginal_sori_weight = if a < 0.40 {
+        0.0
+    } else if a < 0.80 {
+        lerp(0.25, 1.0, (a - 0.40) / 0.40) * (1.0 - 0.25 * droop)
+    } else {
+        lerp(0.95, 0.80, (a - 0.80) / 0.20) * (1.0 - 0.25 * droop)
+    };
+
+    let crozier_count = if a < 0.15 {
+        lerp(2.0, 4.0, a / 0.15)
+    } else if a < 0.45 {
+        lerp(4.0, 7.0, (a - 0.15) / 0.30)
+    } else {
+        lerp(7.0, 10.0, (a - 0.45) / 0.55)
+    };
+
+    return {
+        stage: stage,
+        age_norm: a,
+        true_wood_present: false,
+        caudex_height_m: caudex_height_m * h_scale,
+        caudex_diameter_m: caudex_diameter_m * (0.88 + 0.12 * vigor),
+        frond_length_m: frond_length_m * (0.85 + 0.15 * vigor),
+        crown_spread_m: frond_length_m * 1.92 * (0.85 + 0.15 * vigor),
+        crown_frond_count: crown_frond_count * (0.80 + 0.20 * vigor),
+        crozier_count: crozier_count,
+        marcescent_skirt_weight: marcescent_skirt_weight,
+        epiphyte_cloak_weight: epiphyte_cloak_weight,
+        marginal_sori_weight: marginal_sori_weight,
+        frond_vpd_droop_rad: 0.28 * droop,
+        rachis_pipe_exponent: 2.00
+    };
+}
+
+// Hierarchical pteridophyte gully wind harmonics:
+// - Spongy fibrous caudex (E_mantle ~ 1.4 GPa, rho = 580 kg/m3): 0.28 Hz damped sway
+// - Arching tripinnate frond rachises (E_rachis ~ 4.5 GPa): 0.40-0.85 Hz wave (nominal 0.62 Hz)
+// - Serrated pinna blades & pinnules: 3.2-6.0 Hz flutter (nominal 4.6 Hz)
+pure fn evaluate_gully_wind_harmonics(wind_speed_ms: f64, gully_wind_sway: f64, time_s: f64) {
+    let two_pi = 6.283185307179586;
+    let w = clamp01(wind_speed_ms / 14.0);
+    let gust = 0.60 + 0.40 * (0.5 + 0.5 * math.sin(two_pi * 0.18 * time_s));
+    let load = w * (0.55 + 0.45 * clamp01(gully_wind_sway)) * gust;
+    let rachis_wave = w * (0.36 * math.sin(two_pi * 0.62 * time_s) + 0.14 * math.sin(two_pi * 0.85 * time_s + 0.4));
+    let pinna_flutter = w * (0.20 * math.sin(two_pi * 4.60 * time_s + 0.7) + 0.08 * math.cos(two_pi * 5.80 * time_s));
+    return {
+        caudex_sway_hz: 0.28,
+        inner_frond_rachis_hz: 0.44,
+        mid_frond_rachis_hz: 0.62,
+        outer_frond_rachis_hz: 0.82,
+        pinna_flutter_hz: 4.60,
+        caudex_deflection_rad: 0.018 * load,
+        rachis_wave_amplitude_rad: 0.11 * load + 0.18 * rachis_wave,
+        pinna_flutter_amplitude_rad: 0.28 * load + 0.42 * pinna_flutter,
+        damping_ratio: 0.22,
+        time_s: time_s
+    };
+}
+
+// VPD Stomatal Closure / Caudex Hydraulic Capacitance & Post-Fire Apical Crozier Survival
+// Thick, moist adventitious fibrous root mantle thermally insulates the recessed shoot
+// apical meristem (PO:0000035), enabling rapid post-fire rufous crozier reflush within months
+// unless prolonged drought allows internal caudex smoldering.
+pure fn step_hydration_and_fire_cycle(
+    vpd_droop: f64,
+    fire_caudex_char: f64,
+    crozier_flush_factor: f64,
+    caudex_moisture_01: f64,
+    days_post_fire: f64
+) {
+    let droop = clamp01(vpd_droop);
+    let char_norm = clamp01(fire_caudex_char);
+    let flush = clamp01(crozier_flush_factor);
+    let moisture = clamp01(caudex_moisture_01);
+
+    // Isohydric stomatal closure kicks in rapidly under elevated VPD (> 0.35)
+    let stomatal_conductance_01 = clamp01(1.0 - 1.15 * droop) * moisture;
+    let stemflow_recharge_efficiency = 0.88 * (1.0 - 0.35 * droop);
+    let smoldering_mortality = (char_norm > 0.85) && (moisture < 0.25);
+
+    let state = if smoldering_mortality {
+        "drought_caudex_smolder_mortality"
+    } else if char_norm >= 0.20 && days_post_fire < 21.0 {
+        "post_fire_frond_scorch_insulated_apex"
+    } else if char_norm >= 0.20 && days_post_fire < 120.0 {
+        "post_fire_rufous_crozier_reflush"
+    } else if droop > 0.55 {
+        "isohydric_stomatal_closure_frond_droop"
+    } else {
+        "hydrated_funnel_stemflow_active"
+    };
+
+    let apical_meristem_survival_prob = if smoldering_mortality {
+        0.05
+    } else {
+        clamp01(0.96 - 0.45 * char_norm * (1.0 - moisture))
+    };
+
+    let post_fire_crozier_flush_01 = if char_norm < 0.20 {
+        0.35 * flush * moisture
+    } else if smoldering_mortality {
+        0.0
+    } else if days_post_fire < 14.0 {
+        0.10
+    } else {
+        clamp01(lerp(0.25, 1.0, (days_post_fire - 14.0) / 60.0) * flush * apical_meristem_survival_prob)
+    };
+
+    return {
+        state: state,
+        apical_meristem_survival_prob: apical_meristem_survival_prob,
+        stomatal_conductance_01: stomatal_conductance_01,
+        stemflow_recharge_efficiency: stemflow_recharge_efficiency,
+        post_fire_crozier_flush_01: post_fire_crozier_flush_01,
+        caudex_char_depth_m: 4.2 * char_norm,
+        pulse: {
+            channel: "eco.dant.apical_crozier_survival",
+            event: state,
+            apical_meristem_intact: apical_meristem_survival_prob > 0.50,
+            rufous_crozier_flush_active: post_fire_crozier_flush_01 > 0.45
+        },
+        aura: {
+            caudex_hydration_capacitance: moisture * stemflow_recharge_efficiency,
+            marcescent_char_mantle: char_norm,
+            rufous_crozier_flush_glow: post_fire_crozier_flush_01,
+            canopy_transmittance: lerp(0.45, 0.92, char_norm * (1.0 - 0.65 * post_fire_crozier_flush_01))
+        }
+    };
+}
+
+// Rhizosphere Bio-Electric EMF Waveguide (0.1-50 Hz), Humic/Phosphorus Exudates & Environmental Pressure Coupling
+// Multi-order adventitious root network (Order 0..4, r = 2.2-2.9 m, depth -2.1 m) + arbuscular mycorrhizal
+// hyphal web mediates gully flood/wind anchorage, drought caudex-wicking hydraulic lift, and post-fire nutrient pulses.
+pure fn evaluate_rhizosphere_emf_chemistry(
+    soil_moisture_01: f64,
+    drought_stress_01: f64,
+    gully_wind_speed_ms: f64,
+    fire_char_01: f64,
+    mycorrhizal_symbiosis_01: f64
+) {
+    let m = clamp01(soil_moisture_01);
+    let drought = clamp01(drought_stress_01);
+    let wind = clamp01(gully_wind_speed_ms / 18.0);
+    let fire = clamp01(fire_char_01);
+    let sym = clamp01(mycorrhizal_symbiosis_01);
+
+    // 0.1-50 Hz mycorrhizal bio-electric action potential spikes rise under mechanical wind shear, drought, or fire signaling
+    let emf_action_potential_hz = 4.5 + 16.0 * sym * m + 18.5 * wind + 11.0 * fire;
+    let emf_spike_mv = 12.0 + 34.0 * sym * (0.4 + 0.6 * drought + 0.5 * fire);
+    let phosphorus_exudate_umol_m2_s = 1.8 * sym * m * (1.0 + 0.65 * drought + 0.85 * fire);
+    let humic_chelation_index = clamp01(0.45 * m + 0.40 * sym + 0.15 * fire);
+
+    // Environmental pressure responses mediated by expanded root-base + mycelium
+    let root_plate_anchorage_kn_m = 42.0 * (0.65 + 0.35 * sym) * (1.0 - 0.18 * (1.0 - m));
+    let anchorage_safety_factor = root_plate_anchorage_kn_m / (8.5 + 24.0 * wind * wind);
+    let hydraulic_lift_ml_hr = 145.0 * sym * (0.35 + 0.65 * drought) * clamp01(m + 0.25);
+    let vpd_droop_buffered = clamp01(drought * (1.0 - 0.52 * sym * m));
+    let post_fire_nutrient_pulse_01 = clamp01(fire * (0.55 + 0.45 * sym));
+
+    return {
+        emf_action_potential_hz: emf_action_potential_hz,
+        emf_spike_mv: emf_spike_mv,
+        phosphorus_exudate_umol_m2_s: phosphorus_exudate_umol_m2_s,
+        humic_chelation_index: humic_chelation_index,
+        anchorage_safety_factor: anchorage_safety_factor,
+        hydraulic_lift_ml_hr: hydraulic_lift_ml_hr,
+        vpd_droop_buffered: vpd_droop_buffered,
+        post_fire_nutrient_pulse_01: post_fire_nutrient_pulse_01,
+        rhizosphere_waveguide_active: sym > 0.25 && m > 0.15
+    };
+}
+
+let juvenile_sample = evaluate_ontogeny(0.08, 0.90, 0.85, 0.05);
+let short_sample    = evaluate_ontogeny(0.32, 0.95, 0.90, 0.05);
+let mature_sample   = evaluate_ontogeny(0.62, 1.00, 0.95, 0.08);
+let veteran_sample  = evaluate_ontogeny(0.92, 1.15, 0.95, 0.10);
+let wind_sample     = evaluate_gully_wind_harmonics(7.5, 0.45, 2.4);
+let fire_flush_sample = step_hydration_and_fire_cycle(0.18, 0.68, 0.92, 0.84, 58.0);
+let rhizosphere_sample = evaluate_rhizosphere_emf_chemistry(0.84, 0.28, 7.5, 0.68, 0.92);
+
+let xpbd_tick = capability.invoke("hypermedia.kinetics.step_island_xpbd", {
+    bodies: [
+        { id: "00_central_anchoring_root_bundle", position: [0.0, -1.2, 0.0], velocity: [0.0, 0.0, 0.0], radius: 0.42, inv_mass: 0.0 },
+        { id: "00_lateral_mycorrhizal_root_plate", position: [1.35, -0.38, -0.95], velocity: [0.0, 0.0, 0.0], radius: 0.36, inv_mass: 0.0 },
+        { id: "00_fibrous_root_mat_anchor", position: [0.0, 0.0, 0.0], velocity: [0.0, 0.0, 0.0], radius: 0.56, inv_mass: 0.0 },
+        { id: "01_caudex_mid_mantle", position: [0.04, 2.1, 0.01], velocity: [wind_sample.caudex_deflection_rad, 0.0, -0.01], radius: 0.27, inv_mass: 0.04 },
+        { id: "02_apical_crown_collar", position: [0.05, 4.16, -0.03], velocity: [wind_sample.rachis_wave_amplitude_rad * 0.4, 0.0, -0.02], radius: 0.25, inv_mass: 0.12 },
+        { id: "03_frond_rachis_tier2", position: [-1.45, 4.75, 1.15], velocity: [wind_sample.rachis_wave_amplitude_rad, 0.03, -0.08], radius: 0.20, inv_mass: 0.65 },
+        { id: "04_pinna_blade_tips", position: [2.55, 4.15, 0.85], velocity: [wind_sample.pinna_flutter_amplitude_rad, 0.05, -0.18], radius: 0.25, inv_mass: 1.0 }
+    ],
+    area_override: {
+        bounds_min: [-4.5, -2.4, -4.5],
+        bounds_max: [4.5, 6.5, 4.5],
+        gravity: [0.0, -9.81, 0.0],
+        linear_damping: 0.22,
+        wind: [3.2, 0.25, -1.4]
+    },
+    dt: 0.015625,
+    steps: 4,
+    substeps: 4,
+    ground_y: 0.0
+});

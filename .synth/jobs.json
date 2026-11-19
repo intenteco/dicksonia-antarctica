@@ -1,0 +1,41 @@
+{
+  "schema": "synth.jobs/v1",
+  "items": [
+    {
+      "id": "dant-taxon-ttl",
+      "kind": "compile",
+      "title": "Dicksonia antarctica taxon Turtle -> .q42",
+      "source_path": "eco-intent/dicksonia-antarctica/ontology/taxon.ttl",
+      "out_q42": "intenteco-dant-10a-taxon.q42",
+      "ingest_to_graph": false,
+      "interval_secs": 0,
+      "enabled": false,
+      "created_at": 1794987000,
+      "updated_at": 1794987290,
+      "next_run_at": 0,
+      "last_run_at": 1794987290,
+      "last_status": "ok",
+      "last_sha256": "0432c9d8951a3371b137779da61d2440845b4096f19e8bbd7f3fc6d357e4e92f",
+      "last_q42": "dist/taxon.q42",
+      "run_count": 1
+    },
+    {
+      "id": "dant-index-ttl",
+      "kind": "compile",
+      "title": "Dicksonia antarctica index Turtle -> .q42",
+      "source_path": "eco-intent/dicksonia-antarctica/ontology/index.ttl",
+      "out_q42": "intenteco-dant-10a-index.q42",
+      "ingest_to_graph": false,
+      "interval_secs": 0,
+      "enabled": false,
+      "created_at": 1794987000,
+      "updated_at": 1794987292,
+      "next_run_at": 0,
+      "last_run_at": 1794987292,
+      "last_status": "ok",
+      "last_sha256": "e59a480460bcc0d85cbeaaf135c1b9b8bf10faeb03b91fd79d942c4aee0acf38",
+      "last_q42": "dist/index.q42",
+      "run_count": 1
+    }
+  ]
+}

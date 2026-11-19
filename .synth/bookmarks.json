@@ -1,0 +1,125 @@
+{
+  "schema": "synth.semantic-bookmarks/v1",
+  "items": [
+    {
+      "id": "apni-name-dicksonia-antarctica",
+      "url": "https://id.biodiversity.org.au/name/apni/102139",
+      "kind": "page",
+      "title": "APNI Name — Dicksonia antarctica Labill. (102139)",
+      "requires_api_key": false,
+      "auth": "none",
+      "created_at": 1794987000,
+      "updated_at": 1794987000
+    },
+    {
+      "id": "apni-apc-node-dicksonia-antarctica",
+      "url": "https://id.biodiversity.org.au/node/apni/2914933",
+      "kind": "page",
+      "title": "APNI / APC Node — Dicksonia antarctica Labill. (2914933)",
+      "requires_api_key": false,
+      "auth": "none",
+      "created_at": 1794987000,
+      "updated_at": 1794987000
+    },
+    {
+      "id": "ala-dicksonia-antarctica",
+      "url": "https://bie.ala.org.au/species/https%3A/id.biodiversity.org.au/node/apni/2914933",
+      "kind": "page",
+      "title": "Atlas of Living Australia (ALA) — Dicksonia antarctica",
+      "requires_api_key": false,
+      "auth": "none",
+      "created_at": 1794987000,
+      "updated_at": 1794987000
+    },
+    {
+      "id": "ala-api",
+      "url": "https://api.ala.org.au",
+      "kind": "page",
+      "title": "Atlas of Living Australia APIs",
+      "requires_api_key": false,
+      "auth": "none",
+      "created_at": 1794987000,
+      "updated_at": 1794987000
+    },
+    {
+      "id": "gbif-dicksonia-antarctica",
+      "url": "https://www.gbif.org/species/2652676",
+      "kind": "page",
+      "title": "GBIF Backbone Taxonomy — Dicksonia antarctica Labill. (2652676)",
+      "requires_api_key": false,
+      "auth": "none",
+      "created_at": 1794987000,
+      "updated_at": 1794987000
+    },
+    {
+      "id": "plantnet-nsw-dicksonia-antarctica",
+      "url": "https://plantnet.rbgsyd.nsw.gov.au/cgi-bin/NSWfl.pl?lvl=sp&name=Dicksonia~antarctica&page=nswfl",
+      "kind": "page",
+      "title": "PlantNET NSW Flora Online — Dicksonia antarctica",
+      "requires_api_key": false,
+      "auth": "none",
+      "created_at": 1794987000,
+      "updated_at": 1794987000
+    },
+    {
+      "id": "vicflora-dicksonia-antarctica",
+      "url": "https://vicflora.rbg.vic.gov.au/flora/taxon/9c9ecf70-9027-490a-b26e-add18d163bf7",
+      "kind": "page",
+      "title": "VicFlora — Dicksonia antarctica",
+      "requires_api_key": false,
+      "auth": "none",
+      "created_at": 1794987000,
+      "updated_at": 1794987000
+    },
+    {
+      "id": "flora-of-australia-dicksonia-antarctica",
+      "url": "https://profiles.ala.org.au/opus/foa/profile/Dicksonia%20antarctica",
+      "kind": "page",
+      "title": "Flora of Australia (ABRS / ALA) — Dicksonia antarctica",
+      "requires_api_key": false,
+      "auth": "none",
+      "created_at": 1794987000,
+      "updated_at": 1794987000
+    },
+    {
+      "id": "austraits-portal",
+      "url": "https://austraits.org",
+      "kind": "page",
+      "title": "AusTraits Plant Trait Database",
+      "requires_api_key": false,
+      "auth": "none",
+      "created_at": 1794987000,
+      "updated_at": 1794987000
+    },
+    {
+      "id": "tern-ontology",
+      "url": "https://w3id.org/tern",
+      "kind": "page",
+      "title": "TERN Ecological Ontology",
+      "requires_api_key": false,
+      "auth": "none",
+      "created_at": 1794987000,
+      "updated_at": 1794987000
+    },
+    {
+      "id": "nsw-bionet-atlas",
+      "url": "https://www.environment.nsw.gov.au/topics/animals-and-plants/biodiversity/nsw-bionet",
+      "kind": "page",
+      "title": "NSW BioNet Atlas",
+      "requires_api_key": false,
+      "auth": "none",
+      "created_at": 1794987000,
+      "updated_at": 1794987000
+    },
+    {
+      "id": "local-contexts-tk-bc",
+      "url": "https://localcontexts.org/labels/traditional-knowledge-labels/",
+      "kind": "page",
+      "title": "Local Contexts Traditional Knowledge (TK) & Biocultural (BC) Labels",
+      "requires_api_key": false,
+      "auth": "none",
+      "created_at": 1794987000,
+      "updated_at": 1794987000
+    }
+  ]
+}
