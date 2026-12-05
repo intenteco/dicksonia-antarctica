@@ -1,12 +1,10 @@
 {
   "schema": "synth.project/v1",
   "name": "dicksonia-antarctica",
-  "brief": "Dicksonia antarctica Labill. (Soft Tree Fern) — South-Eastern Australian cool-temperate rainforest & wet-sclerophyll gully pteridophyte ontology, fibrous root-mantle caudex & tripinnate frond allometry, InstanceState64 ontogeny, biocultural Country provenance, and Hypermedia (.hmc) production repository (Work-Packet ECO-WP-10A).",
-  "sources": [
-    "ontology",
-    "source",
-    "dossier"
-  ],
-  "working": "previews",
-  "delivered": "dist"
+  "domain": "biosphere",
+  "fiction": false,
+  "quality_profile": "production16",
+  "entry_source": "source/dicksonia-antarctica.vibe",
+  "actuation_source": "source/actuation.vibe",
+  "manifest": "manifest.q42.yaml"
 }

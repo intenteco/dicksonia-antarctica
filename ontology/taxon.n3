@@ -1,0 +1,43 @@
+@prefix ecopunk: <https://ecopunk.org/ontology/biosphere#> .
+@prefix dwc: <http://rs.tdwg.org/dwc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://ecopunk.org/entity/taxa/dicksonia-antarctica>
+    a ecopunk:TaxonEmbodiment , dwc:Taxon ;
+    dwc:scientificName "Dicksonia antarctica Labill." ;
+    dwc:vernacularName "Soft Tree-fern" ;
+    dwc:family "Dicksoniaceae" ;
+    dwc:order "Cyatheales" ;
+    dwc:taxonConceptID <https://id.biodiversity.org.au/node/apni/2914933> ;
+    ecopunk:gbifUsageKey "7498955"^^xsd:integer ;
+    ecopunk:alaOccurrenceCount "19349"^^xsd:integer ;
+    ecopunk:domesticationStatus "wild_indigenous" ;
+    ecopunk:fireResponse "fibrous_caudex_apical_resprouter" ;
+    ecopunk:maxHeightM "4.8"^^xsd:double ;
+    ecopunk:canopyWidthM "4.4"^^xsd:double ;
+    ecopunk:rootDepthM "1.5"^^xsd:double ;
+    ecopunk:leafMassPerAreaGm2 "98.0"^^xsd:double ;
+    ecopunk:leafDryMatterContentMgG "315.0"^^xsd:double ;
+    ecopunk:leafNitrogenMgG "18.2"^^xsd:double ;
+    ecopunk:seedDryMassMg "0.002"^^xsd:double ;
+    prov:wasDerivedFrom <https://doi.org/10.1038/s41597-021-01006-6> , <https://id.biodiversity.org.au/node/apni/2914933> .
+
+
+<https://ecopunk.org/entity/taxa/wallabia-bicolor> ecopunk:canGrazeTaxon <https://ecopunk.org/entity/taxa/dicksonia-antarctica> .
+
+{
+    ?bird ecopunk:canPerchOnTaxon <https://ecopunk.org/entity/taxa/dicksonia-antarctica> ;
+          ecopunk:landsOnBough ?tree .
+    ?tree ecopunk:taxon <https://ecopunk.org/entity/taxa/dicksonia-antarctica> .
+} => {
+    ?tree ecopunk:activatesMorph <https://ecopunk.org/entity/taxa/dicksonia-antarctica#morph_bough_perch_deflection> ;
+          ecopunk:emitsTopic <https://ecopunk.org/topic/bough_perch_impulse> .
+} .
+
+{
+    ?tree ecopunk:taxon <https://ecopunk.org/entity/taxa/dicksonia-antarctica> ;
+          ecopunk:plantedOnSlopedTerrain ?cell .
+} => {
+    ?tree ecopunk:enforcesSubterraneanRootBoundaryIK <https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_taproot_tip> .
+} .

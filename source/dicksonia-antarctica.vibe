@@ -2618,117 +2618,194 @@ let assembly = capability.invoke("hypermedia.manifold.sweep_assembly_profile", {
     ]
 });
 
-let caudex_maps = capability.invoke("hypermedia.surface.synthesize_maps", {
-    side: 256,
-    seed: 102139,
-    tint: [0.34, 0.20, 0.14],
-    contrast: 0.36,
-    relief: 0.008,
-    bands: [24, 3],
-    band_strength: 0.64,
-    roughness: 0.92,
-    metallic: 0.0
+let frame_mesh = capability.invoke("hypermedia.manifold.simplify", {
+    mesh: assembly.mesh, mode: "decimate", target_triangles: 4800, max_error: 0.015
 });
-let caudex_pbr_set = capability.invoke("hypermedia.surface.pack_pbr_set", {
-    colour: caudex_maps.colour,
-    normal: caudex_maps.normal,
-    orm: caudex_maps.orm
+let unwrapped = capability.invoke("hypermedia.surface.unwrap_slim", {
+    mesh: frame_mesh, iterations: 4
 });
-let pbr_10d = capability.invoke("hypermedia.manifold.compile_10d_pbr", {
-    mesh: assembly.mesh,
-    topology: true,
-    spatial_index: true,
-    camera_position: [7.6, 3.8, 8.6],
-    camera_target: [0.0, 1.8, 0.0],
-    camera_up: [0.0, 1.0, 0.0],
-    camera_fov: 42.0,
-    camera_near: 0.2
+let mikkt = capability.invoke("hypermedia.surface.compute_mikktspace", {
+    mesh: frame_mesh, uvs: unwrapped.uvs
+});
+let surface_maps = capability.invoke("hypermedia.surface.synthesize_maps", {
+    side: 512, seed: 27911, tint: [0.200, 0.500, 0.180], contrast: 0.28, relief: 0.005,
+    bands: [18, 3], band_strength: 0.36, roughness: 0.56, metallic: 0.0
+});
+let surface_pbr_set = capability.invoke("hypermedia.surface.pack_pbr_set", {
+    colour: surface_maps.colour, normal: surface_maps.normal, orm: surface_maps.orm
+});
+let bsdf = capability.invoke("hypermedia.surface.compile_bsdf_graph", {
+    closure: "principled_v2", base_color: [0.200, 0.500, 0.180],
+    roughness: 0.56, metallic: 0.0, ior: 1.5, coat_weight: 0.0, thin_film_nm: 0.0
 });
 
-let substrate_m64 = capability.invoke("hypermedia.geodesy.compile_m64", {
-    origin_lat_lon: [-37.70, 145.65],
-    base_elevation_m: 480.0,
-    grid_side: 16,
-    record_mode: "strata",
-    strokes: [
-        { op: "lower", x: 8.0, y: 8.0, radius: 7.2, strength: 0.42, falloff: "smoothstep" },
-        { op: "raise", x: 8.0, y: 8.0, radius: 3.0, strength: 0.34, falloff: "gaussian" },
-        { op: "smooth", x: 8.0, y: 8.0, radius: 7.5, strength: 0.35, falloff: "gaussian" }
+let pbr_base = capability.invoke("hypermedia.manifold.compile_10d_pbr", {
+    mesh: frame_mesh,
+    source_10d: unwrapped.container_10d,
+    tangents: mikkt.tangents,
+    bsdf_graph: bsdf.bsdf_json,
+    colour_map: surface_pbr_set.colour,
+    normal_map: surface_pbr_set.normal,
+    orm_map: surface_pbr_set.orm,
+    albedo: surface_maps.colour,
+    entity_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica",
+    topology: true,
+    spatial_index: true
+});
+
+// Dual Subterranean Root-Horizon SKL2 + Woody Trunk/Bough/Perch Canopy SKL2 Rig
+let skl2 = capability.invoke("hypermedia.kinetics.compile_skl2_rig", {
+    source: pbr_base,
+    joints: [
+        { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_root_collar", swing_twist_rad: [0.05, 0.05, -0.03, 0.03], solver_regime: 0, bone_length_m: 0.15, segment_mass_kg: 52.8, epistemic_tier: 2, confidence_q8: 235 },
+        { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_taproot_mid", parent: 0, swing_twist_rad: [0.28, 0.28, -0.12, 0.12], solver_regime: 1, bone_length_m: 0.75, segment_mass_kg: 24.0, epistemic_tier: 2, confidence_q8: 225 },
+        { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_taproot_tip", parent: 1, swing_twist_rad: [0.35, 0.35, -0.15, 0.15], solver_regime: 1, bone_length_m: 0.75, segment_mass_kg: 14.4, epistemic_tier: 2, confidence_q8: 220 },
+        { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_lateral_root_e", parent: 0, swing_twist_rad: [0.35, 0.35, -0.15, 0.15], solver_regime: 1, bone_length_m: 1.54, segment_mass_kg: 16.8, epistemic_tier: 2, confidence_q8: 220 },
+        { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_lateral_root_w", parent: 0, swing_twist_rad: [0.35, 0.35, -0.15, 0.15], solver_regime: 1, bone_length_m: 1.54, segment_mass_kg: 16.8, epistemic_tier: 2, confidence_q8: 220 },
+        { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_trunk_mid", parent: 0, swing_twist_rad: [0.18, 0.18, -0.08, 0.08], solver_regime: 1, bone_length_m: 2.16, segment_mass_kg: 57.6, epistemic_tier: 2, confidence_q8: 235 },
+        { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_bough_perch_e", parent: 5, swing_twist_rad: [0.42, 0.42, -0.20, 0.20], solver_regime: 1, bone_length_m: 1.408, segment_mass_kg: 19.2, epistemic_tier: 2, confidence_q8: 230 },
+        { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_bough_perch_w", parent: 5, swing_twist_rad: [0.42, 0.42, -0.20, 0.20], solver_regime: 1, bone_length_m: 1.408, segment_mass_kg: 19.2, epistemic_tier: 2, confidence_q8: 230 },
+        { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_canopy_apex", parent: 5, swing_twist_rad: [0.55, 0.55, -0.25, 0.25], solver_regime: 1, bone_length_m: 2.304, segment_mass_kg: 19.2, epistemic_tier: 2, confidence_q8: 230 }
     ]
 });
 
+let rig_binds = [
+    { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_root_collar", world_position_m: [0.0, 0.0, 0.0], world_rotor_wxyz: [1.0, 0.0, 0.0, 0.0] },
+    { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_taproot_mid", world_position_m: [0.0, -0.72, 0.0], world_rotor_wxyz: [1.0, 0.0, 0.0, 0.0] },
+    { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_taproot_tip", world_position_m: [0.0, -1.38, 0.0], world_rotor_wxyz: [1.0, 0.0, 0.0, 0.0] },
+    { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_lateral_root_e", world_position_m: [1.232, -0.48, 0.0], world_rotor_wxyz: [1.0, 0.0, 0.0, 0.0] },
+    { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_lateral_root_w", world_position_m: [-1.232, -0.48, 0.0], world_rotor_wxyz: [1.0, 0.0, 0.0, 0.0] },
+    { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_trunk_mid", world_position_m: [0.0, 2.016, 0.0], world_rotor_wxyz: [1.0, 0.0, 0.0, 0.0] },
+    { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_bough_perch_e", world_position_m: [1.144, 3.264, 0.0], world_rotor_wxyz: [1.0, 0.0, 0.0, 0.0] },
+    { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_bough_perch_w", world_position_m: [-1.144, 3.264, 0.0], world_rotor_wxyz: [1.0, 0.0, 0.0, 0.0] },
+    { iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_canopy_apex", world_position_m: [0.0, 4.416, 0.0], world_rotor_wxyz: [1.0, 0.0, 0.0, 0.0] }
+];
+
+let base_skin = capability.invoke("hypermedia.kinetics.bind_skin_and_morphs", {
+    source: skl2.container_10d, rig: skl2.rig, binds: rig_binds, method: "envelope",
+    falloff_m: 1.386, actor_group_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_root_collar", context_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica"
+});
+
+let skinned = capability.invoke("hypermedia.kinetics.bind_skin_and_morphs", {
+    source: skl2.container_10d, rig: skl2.rig, binds: rig_binds, method: "envelope",
+    falloff_m: 1.386, actor_group_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_root_collar", context_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica",
+    morph_targets: [
+        {
+            iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#morph_browsed_or_harvested_canopy",
+            deltas: [
+                { vertex: 0, position_m: [0.0, -0.192, 0.0] },
+                { vertex: 1, position_m: [0.015, -0.144, 0.0] }
+            ]
+        },
+        {
+            iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#morph_bough_perch_deflection",
+            deltas: [
+                { vertex: 2, position_m: [0.0, -0.12, 0.0] },
+                { vertex: 3, position_m: [0.0, -0.096, 0.0] }
+            ]
+        }
+    ]
+});
+
+let pheno_lo = capability.invoke("hypermedia.kinetics.step_cartoon_kinetics", {
+    source: base_skin.mesh, steps: 4, step_s: 0.02, mass_kg: 211.2, rest_height_m: 4.8, pivot_m: [0.0, 0.0, 0.0],
+    initial_spring_displacement_m: -0.192, initial_spring_velocity_m_s: 0.0
+});
+let pheno_hi = capability.invoke("hypermedia.kinetics.step_cartoon_kinetics", {
+    source: base_skin.mesh, steps: 4, step_s: 0.02, mass_kg: 268.8, rest_height_m: 4.8, pivot_m: [0.0, 0.0, 0.0],
+    initial_spring_displacement_m: 0.24, initial_spring_velocity_m_s: 0.0
+});
+
+let eont_10d = capability.invoke("qualia.manifold.compile_ssm1_and_eont_affordances", {
+    source: skl2.container_10d,
+    taxon_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica",
+    envelope: { length_m: [0.20, 11.0], width_m: [0.20, 11.0], height_m: [0.30, 13.86], mass_kg: [48.0, 720.0] },
+    frame_mass_kg: 240.0,
+    phenotypes: [
+        { mesh: base_skin.mesh, mass_kg: 240.0 },
+        { mesh: pheno_lo.mesh, mass_kg: 211.2 },
+        { mesh: pheno_hi.mesh, mass_kg: 268.8 }
+    ],
+    mode_count: 2,
+    affordances: [
+        { action_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#act_arboreal_perch", anchor_joint_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_bough_perch_e", capability_iri: "https://ecopunk.org/ontology/biosphere#ArborealPerchAndBrowse", topic_iri: "https://ecopunk.org/topic/bough_perch_impulse", category: "physical" },
+        { action_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#act_harvest_or_browse", anchor_joint_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_canopy_apex", capability_iri: "https://ecopunk.org/ontology/biosphere#CanopyBrowseOrHarvest", topic_iri: "https://ecopunk.org/topic/canopy_harvested", category: "biological" },
+        { action_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#act_clamp_root_horizon", anchor_joint_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_taproot_tip", capability_iri: "https://ecopunk.org/ontology/biosphere#SubterraneanRootBoundaryIK", topic_iri: "https://ecopunk.org/topic/root_horizon_clamped", category: "sensing" }
+    ],
+    developmental_keyframes: [
+        { age_days: 30.0, stage: 0, crown_scale: 0.05, trunk_scale: 0.05, lai_multiplier: 0.03 },
+        { age_days: 730.0, stage: 1, crown_scale: 0.36, trunk_scale: 0.38, lai_multiplier: 0.42 },
+        { age_days: 3650.0, stage: 2, crown_scale: 1.00, trunk_scale: 1.00, lai_multiplier: 1.00 },
+        { age_days: 18250.0, stage: 3, crown_scale: 1.12, trunk_scale: 1.24, lai_multiplier: 0.68 },
+        { age_days: 29200.0, stage: 4, crown_scale: 0.78, trunk_scale: 1.20, lai_multiplier: 0.02 }
+    ]
+});
+
+let gtop_res = capability.invoke("qualia.topology.harbour_gtop_geometry_graphs", {
+    source: base_skin.mesh,
+    geometry_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#gtop",
+    metric_regime: "Euclidean",
+    graphs: [
+        {
+            graph_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#root_dripline_and_perch_sockets",
+            role: "SemanticOverlay",
+            morphology: "DirectedMultigraph",
+            anchors: [
+                { domain: "Vertex", cell_index: 0 },
+                { domain: "Vertex", cell_index: 1 },
+                { domain: "Vertex", cell_index: 2 }
+            ],
+            edges: []
+        }
+    ]
+});
+
+let lod1_mesh = capability.invoke("hypermedia.manifold.simplify", { mesh: frame_mesh, mode: "decimate", target_triangles: 1200, max_error: 0.035 });
+let lod2_mesh = capability.invoke("hypermedia.manifold.simplify", { mesh: frame_mesh, mode: "decimate", target_triangles: 260, max_error: 0.095 });
+let lod1_10d = capability.invoke("hypermedia.manifold.compile_10d_pbr", { mesh: lod1_mesh, albedo: surface_maps.colour, entity_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#lod1", topology: true, spatial_index: true });
+let lod2_10d = capability.invoke("hypermedia.manifold.compile_10d_pbr", { mesh: lod2_mesh, albedo: surface_maps.colour, entity_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica#lod2", topology: true, spatial_index: true });
+
+let substrate_m64 = capability.invoke("hypermedia.geodesy.compile_m64", {
+    origin_lat_lon: [-35.44, 148.88], base_elevation_m: 820.0, grid_side: 16, record_mode: "strata",
+    strokes: [
+        { op: "raise", x: 8.0, y: 8.0, radius: 5.5, strength: 0.22, falloff: "gaussian" },
+        { op: "smooth", x: 8.0, y: 8.0, radius: 7.0, strength: 0.30, falloff: "gaussian" }
+    ]
+});
+
+let prospect = capability.invoke("hypermedia.electromagnetics.synthesize_prospect_leaf_emf", {
+    chlorophyll_ug_cm2: 50.0, carotenoid_ug_cm2: 11.0, anthocyanin_ug_cm2: 2.2,
+    water_ewt_g_cm2: 0.018, dry_matter_lma_g_cm2: 0.0098, mesophyll_n: 1.72,
+    cuticle_ior: 1.49, cuticle_roughness: 0.28
+});
 let field_emf = capability.invoke("hypermedia.electromagnetics.compile_emf", {
-    origin: [-4.8, -2.4, -4.8],
-    voxel_size: 0.4,
-    grid_dims: [3, 3, 3],
-    epoch_s: 1700000000.0,
+    origin: [-2.64, -1.2, -2.64], voxel_size: 1.76, grid_dims: [3, 3, 3], epoch_s: 1732060800.0,
     sources: [
-        { position: [0.0, 5.1, 0.0], e_amplitude: [2.8, 4.6, 1.8], wavelength_nm: 550.0, phase: 0.0, stokes: [0.22, 0.08, 0.0] },
-        { position: [-1.8, 4.6, 1.5], e_amplitude: [3.2, 1.5, 1.0], wavelength_nm: 670.0, phase: 0.25, stokes: [0.28, 0.04, 0.0] },
-        { position: [1.9, 4.4, -1.6], e_amplitude: [4.2, 3.4, 2.0], wavelength_nm: 850.0, phase: 0.50, stokes: [0.36, 0.14, 0.0] },
-        { position: [0.0, 2.4, 0.0], e_amplitude: [1.6, 1.4, 1.2], wavelength_nm: 580.0, phase: 0.15, stokes: [0.10, 0.04, 0.0] },
-        { position: [0.0, -0.45, 0.0], e_amplitude: [1.8, 1.2, 2.6], wavelength_nm: 450.0, phase: 0.65, stokes: [0.09, 0.02, 0.0] },
-        { position: [-1.4, -0.75, 1.1], e_amplitude: [1.5, 0.9, 2.1], wavelength_nm: 490.0, phase: 0.40, stokes: [0.07, 0.03, 0.0] },
-        { position: [1.6, -1.05, -0.9], e_amplitude: [1.4, 1.1, 1.9], wavelength_nm: 520.0, phase: 0.80, stokes: [0.08, 0.02, 0.0] }
+        { position: [0.0, 3.12, 0.0], e_amplitude: [2.8, 4.2, 1.6], wavelength_nm: 550.0, phase: 0.0, stokes: [0.18, 0.06, 0.0] },
+        { position: [0.0, 4.22, 0.0], e_amplitude: [4.0, 3.1, 1.8], wavelength_nm: 850.0, phase: 0.35, stokes: [0.28, 0.10, 0.0] }
     ],
     dipoles: [
-        { position: [0.0, -0.55, 0.0], dipole_moment: [0.028, 0.048, -0.016], carrier_hz: 12.5, potential_v: -0.085, label: "arbuscular_mycorrhizal_action_potential_waveguide_12hz" },
-        { position: [1.1, -0.85, 0.9], dipole_moment: [-0.018, 0.036, 0.022], carrier_hz: 38.0, potential_v: -0.062, label: "rhizosphere_humic_phosphorus_ion_exchange_dipole_38hz" },
-        { position: [0.0, 2.0, 0.0], dipole_moment: [0.0, 0.055, 0.0], carrier_hz: 980.0, potential_v: -0.074, label: "caudex_hydrated_root_mantle_capacitance" },
-        { position: [0.1, 4.6, 0.0], dipole_moment: [0.025, 0.072, 0.018], carrier_hz: 2400000000.0, potential_v: 0.032, label: "fern_rosette_rf_dielectric_attenuation" }
+        { position: [0.0, -0.6, 0.0], dipole_moment: [0.018, 0.032, -0.012], carrier_hz: 14.0, potential_v: -0.062, label: "mycorrhizal_rhizosphere_14hz" }
     ],
-    constitutive: {
-        epsilon_r: 18.6,
-        mu_r: 1.0,
-        conductivity_s_per_m: 0.084,
-        model: "cool_temperate_gully_rhizosphere_mycelium_par_nir_rf",
-        label: "Dicksonia antarctica rhizosphere EMF waveguide, humic/phosphorus exudate & PAR/NIR canopy profile"
-    }
+    constitutive: { epsilon_r: 13.4, mu_r: 1.0, conductivity_s_per_m: 0.058, model: "woody_canopy_prospect_par_nir", label: "Dicksonia antarctica Labill. PROSPECT canopy & rhizosphere EMF" }
 });
-let spectral_slice = capability.invoke("hypermedia.electromagnetics.render_spectral_slice", {
-    emf: field_emf,
-    axis: "z",
-    slice_index: 12,
-    width: 256,
-    height: 256,
-    exposure: 1.6
-});
+let spectral_slice = capability.invoke("hypermedia.electromagnetics.render_spectral_slice", { emf: field_emf, axis: "z", slice_index: 1, width: 256, height: 256, exposure: 1.5 });
 let spectral_slice_png = capability.invoke("hypermedia.radiance.encode_rgba_png", { image: spectral_slice });
 
-let xpbd_wind = capability.invoke("hypermedia.kinetics.step_island_xpbd", {
-    bodies: [
-        { id: "00_central_anchoring_root_bundle", position: [0.0, -1.2, 0.0], velocity: [0.0, 0.0, 0.0], radius: 0.42, inv_mass: 0.0 },
-        { id: "00_lateral_mycorrhizal_root_plate", position: [1.35, -0.38, -0.95], velocity: [0.0, 0.0, 0.0], radius: 0.36, inv_mass: 0.0 },
-        { id: "00_fibrous_root_mat_anchor", position: [0.0, 0.0, 0.0], velocity: [0.0, 0.0, 0.0], radius: 0.56, inv_mass: 0.0 },
-        { id: "01_caudex_mid_mantle", position: [0.04, 2.1, 0.01], velocity: [0.02, 0.0, -0.01], radius: 0.27, inv_mass: 0.04 },
-        { id: "02_apical_crown_collar", position: [0.05, 4.16, -0.03], velocity: [0.06, 0.0, -0.02], radius: 0.25, inv_mass: 0.12 },
-        { id: "03_inner_frond_tier", position: [0.85, 5.25, 0.45], velocity: [0.22, 0.03, -0.08], radius: 0.18, inv_mass: 0.45 },
-        { id: "04_mid_frond_tier", position: [-1.45, 4.75, 1.15], velocity: [0.28, 0.04, -0.10], radius: 0.20, inv_mass: 0.65 },
-        { id: "05_outer_fertile_frond_tier", position: [1.95, 3.90, -1.35], velocity: [0.32, -0.02, 0.12], radius: 0.22, inv_mass: 0.75 },
-        { id: "06_pinna_blade_tips", position: [2.55, 4.15, 0.85], velocity: [0.46, 0.05, -0.18], radius: 0.25, inv_mass: 1.0 }
-    ],
-    area_override: {
-        bounds_min: [-4.5, -2.4, -4.5],
-        bounds_max: [4.5, 6.5, 4.5],
-        gravity: [0.0, -9.81, 0.0],
-        linear_damping: 0.22,
-        wind: [3.2, 0.25, -1.4]
-    },
-    dt: 0.015625,
-    steps: 8,
-    substeps: 4,
-    ground_y: 0.0
-});
-
 let mut asset = { files: [
-    { key: "dicksonia-antarctica.10d", resource: assembly.container_10d },
-    { key: "dicksonia-antarctica-pbr.10d", resource: pbr_10d },
+    { key: "dicksonia-antarctica.10d", resource: eont_10d.container_10d },
+    { key: "dicksonia-antarctica-pbr.10d", resource: eont_10d.container_10d },
+    { key: "dicksonia-antarctica-skinned.10d", resource: skinned.container_10d },
+    { key: "lods/lod0.10d", resource: skinned.container_10d },
+    { key: "lods/lod1.10d", resource: lod1_10d },
+    { key: "lods/lod2.10d", resource: lod2_10d },
+    { key: "dicksonia-antarctica-gtop.q42", resource: gtop_res.gtop },
     { key: "dicksonia-antarctica-substrate.m64", resource: substrate_m64 },
     { key: "dicksonia-antarctica-field.emf", resource: field_emf },
     { key: "turnaround.png", resource: assembly.turntable_png },
     { key: "blueprint.svg", resource: assembly.blueprint_svg },
     { key: "spectral-slice.png", resource: spectral_slice_png },
-    { key: "caudex-albedo.png", resource: caudex_pbr_set.colour },
-    { key: "caudex-normal.png", resource: caudex_pbr_set.normal },
-    { key: "caudex-orm.png", resource: caudex_pbr_set.orm }
+    { key: "foliage-albedo.png", resource: surface_pbr_set.colour },
+    { key: "foliage-normal.png", resource: surface_pbr_set.normal },
+    { key: "foliage-orm.png", resource: surface_pbr_set.orm }
 ] };
