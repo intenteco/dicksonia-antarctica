@@ -1,46 +1,69 @@
 import "vibe:0.1/math" as math;
 requires [capability("capability.invoke")];
 
-// Dicksonia antarctica Labill. (Soft Tree-fern) — Sloped-Terrain Root IK, Wind Sway, Arboreal Perch & Harvest
+// dicksonia-antarctica runtime actuation (biosphere / flora)
+// Hooks: on_spawn, on_tick, on_trigger, on_macro, summarize_observation.
+
 pure fn clamp(x: f64, lo: f64, hi: f64) -> f64 {
     if x < lo { return lo; }
     if x > hi { return hi; }
     return x;
 }
 
-pure fn on_spawn(terrain_y_collar: f64, terrain_slope_x: f64, bedrock_depth_m: f64) {
-    let max_d = clamp(bedrock_depth_m - 0.12, 0.35, 1.8);
-    let east_ground = terrain_y_collar + terrain_slope_x * 1.232;
-    let west_ground = terrain_y_collar - terrain_slope_x * 1.232;
+pure fn on_spawn(terrain_y: f64, epoch_year: f64) {
     return {
-        joint_root_collar_y: terrain_y_collar,
-        joint_taproot_mid_y: terrain_y_collar - max_d * 0.48,
-        joint_taproot_tip_y: terrain_y_collar - max_d,
-        joint_lateral_root_e_y: east_ground - clamp(0.48, 0.12, max_d * 0.65),
-        joint_lateral_root_w_y: west_ground - clamp(0.48, 0.12, max_d * 0.65)
+        entity_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica",
+        domain: "biosphere",
+        grounded_datum_y_m: terrain_y,
+        mechanism_state: "rest_alert",
+        epoch_year: clamp(epoch_year, 2013.0, 2026.0),
+        non_violent: true
     };
 }
 
-pure fn on_tick(wind_speed_ms: f64, time_s: f64, perch_load_kg: f64, browsed_ratio: f64) {
+pure fn on_tick(speed_ms: f64, time_s: f64, wind_ms: f64) {
     let two_pi = 6.283185307179586;
-    let w = clamp(wind_speed_ms / 18.0, 0.0, 1.0);
-    let f0 = 0.76;
+    let breath = 0.5 + 0.5 * math.sin(two_pi * 0.35 * time_s);
+    let sway = 0.04 * clamp(wind_ms, 0.0, 18.0) * math.sin(two_pi * 0.25 * time_s);
+    let gait = clamp(speed_ms / 1.5, 0.0, 1.0);
     return {
-        bough_sway_rad: w * 0.16 * math.sin(two_pi * f0 * time_s),
-        foliar_spray_flutter_rad: w * 0.24 * math.sin(two_pi * (f0 * 3.4) * time_s + 0.6),
-        morph_bough_perch_deflection: clamp(perch_load_kg / 8.0, 0.0, 1.0),
-        morph_browsed_or_harvested_canopy: clamp(browsed_ratio, 0.0, 1.0)
+        morph_respiratory_or_service: breath,
+        morph_wind_or_suspension: sway,
+        clip_weight_rest: 1.0 - gait,
+        clip_weight_active: gait
     };
 }
 
-pure fn summarize_observation(canopy_lai: f64, fruit_load_kg: f64, soil_moisture: f64) {
+pure fn on_trigger(trigger_id: f64, distance_m: f64) {
+    let proximity = if distance_m < 28.0 { 1.0 } else { 0.0 };
     return {
-        taxon_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica",
-        domestication_status: "wild_indigenous",
-        canopy_lai: canopy_lai,
-        fruit_load_kg: fruit_load_kg,
-        soil_moisture: soil_moisture
+        trigger_id: trigger_id,
+        proximity_wake: proximity,
+        yield_or_open: proximity,
+        non_violent: true
     };
 }
 
-let sample = on_tick(7.5, 1.4, 1.2, 0.1);
+pure fn on_macro(macro_id: f64, season_01: f64) {
+    return {
+        macro_id: macro_id,
+        season_01: clamp(season_01, 0.0, 1.0),
+        phenology_or_epoch_blend: clamp(season_01, 0.0, 1.0)
+    };
+}
+
+pure fn summarize_observation(satiety_or_load_01: f64, visitors: f64) {
+    return {
+        entity_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica",
+        asset_class: "flora",
+        load_01: clamp(satiety_or_load_01, 0.0, 1.0),
+        visitor_count: visitors,
+        summary: "dicksonia-antarctica nominal; SKL2 rig, EONT triggers, and GTOP sockets addressable"
+    };
+}
+
+let sample_spawn = on_spawn(0.0, 2024.0);
+let sample_tick = on_tick(0.4, 1.2, 2.0);
+let sample_trigger = on_trigger(1.0, 12.0);
+let sample_macro = on_macro(1.0, 0.5);
+let sample_summary = summarize_observation(0.7, 1.0);
