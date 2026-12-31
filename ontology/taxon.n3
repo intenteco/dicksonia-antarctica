@@ -1,9 +1,9 @@
-@prefix ecopunk: <https://ecopunk.org/ontology/biosphere#> .
+@prefix ecopunk: <https://ns.civics.au/ecopunk/ontology/biosphere#> .
 @prefix dwc: <http://rs.tdwg.org/dwc/terms/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://ecopunk.org/entity/taxa/dicksonia-antarctica>
+<https://ns.civics.au/ecopunk/entity/taxa/dicksonia-antarctica>
     a ecopunk:TaxonEmbodiment , dwc:Taxon ;
     dwc:scientificName "Dicksonia antarctica Labill." ;
     dwc:vernacularName "Soft Tree-fern" ;
@@ -24,20 +24,20 @@
     prov:wasDerivedFrom <https://doi.org/10.1038/s41597-021-01006-6> , <https://id.biodiversity.org.au/node/apni/2914933> .
 
 
-<https://ecopunk.org/entity/taxa/wallabia-bicolor> ecopunk:canGrazeTaxon <https://ecopunk.org/entity/taxa/dicksonia-antarctica> .
+<https://ns.civics.au/ecopunk/entity/taxa/wallabia-bicolor> ecopunk:canGrazeTaxon <https://ns.civics.au/ecopunk/entity/taxa/dicksonia-antarctica> .
 
 {
-    ?bird ecopunk:canPerchOnTaxon <https://ecopunk.org/entity/taxa/dicksonia-antarctica> ;
+    ?bird ecopunk:canPerchOnTaxon <https://ns.civics.au/ecopunk/entity/taxa/dicksonia-antarctica> ;
           ecopunk:landsOnBough ?tree .
-    ?tree ecopunk:taxon <https://ecopunk.org/entity/taxa/dicksonia-antarctica> .
+    ?tree ecopunk:taxon <https://ns.civics.au/ecopunk/entity/taxa/dicksonia-antarctica> .
 } => {
-    ?tree ecopunk:activatesMorph <https://ecopunk.org/entity/taxa/dicksonia-antarctica#morph_bough_perch_deflection> ;
-          ecopunk:emitsTopic <https://ecopunk.org/topic/bough_perch_impulse> .
+    ?tree ecopunk:activatesMorph <https://ns.civics.au/ecopunk/entity/taxa/dicksonia-antarctica#morph_bough_perch_deflection> ;
+          ecopunk:emitsTopic <https://ns.civics.au/ecopunk/topic/bough_perch_impulse> .
 } .
 
 {
-    ?tree ecopunk:taxon <https://ecopunk.org/entity/taxa/dicksonia-antarctica> ;
+    ?tree ecopunk:taxon <https://ns.civics.au/ecopunk/entity/taxa/dicksonia-antarctica> ;
           ecopunk:plantedOnSlopedTerrain ?cell .
 } => {
-    ?tree ecopunk:enforcesSubterraneanRootBoundaryIK <https://ecopunk.org/entity/taxa/dicksonia-antarctica#joint_taproot_tip> .
+    ?tree ecopunk:enforcesSubterraneanRootBoundaryIK <https://ns.civics.au/ecopunk/entity/taxa/dicksonia-antarctica#joint_taproot_tip> .
 } .

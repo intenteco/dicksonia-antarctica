@@ -17,7 +17,7 @@
 @prefix member: <urn:qualia:member:dicksonia-antarctica:> .
 
 qualia:dicksonia_antarctica a dcat:Dataset ;
-    owl:sameAs <did:q42:taxon:dicksonia_antarctica> ;
+    qualia:hasQualifiedIdentifier <did:q42:taxon:dicksonia_antarctica> ;
     dct:title "Dicksonia antarctica Labill. (Soft Tree Fern) Hypermedia Dataset"@en ;
     dct:description "SE Australian cool-temperate rainforest & wet-sclerophyll gully tree fern ontology, adventitious root-mantle caudex & tripinnate frond allometry, InstanceState64 ontogeny, and multi-regime Hypermedia (.hmc) production manifest."@en ;
     dct:publisher <https://github.com/intenteco> ;

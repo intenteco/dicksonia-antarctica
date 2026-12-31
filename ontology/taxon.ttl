@@ -40,7 +40,7 @@
 # ==============================================================================
 
 qualia:dicksonia_antarctica a dwc:Taxon , rdfs:Class , dcat:Dataset ;
-    owl:sameAs <did:q42:taxon:dicksonia_antarctica> ;
+    qualia:hasQualifiedIdentifier <did:q42:taxon:dicksonia_antarctica> ;
     dct:identifier <urn:qualia:taxon:dicksonia_antarctica> ,
                    <did:q42:taxon:dicksonia_antarctica> ;
     rdfs:label "Soft Tree Fern"@en ,
@@ -83,7 +83,7 @@ qualia:dicksonia_antarctica a dwc:Taxon , rdfs:Class , dcat:Dataset ;
                  <https://profiles.ala.org.au/opus/foa/profile/Dicksonia%20antarctica> .
 
 <did:q42:taxon:dicksonia_antarctica> a dwc:Taxon ;
-    owl:sameAs qualia:dicksonia_antarctica ;
+    qualia:hasQualifiedIdentifier qualia:dicksonia_antarctica ;
     rdfs:label "DID Q42 Locator — Dicksonia antarctica Labill."@en .
 
 # Non-substitution boundaries (per tree-cases.md TREE-01)

@@ -1,7 +1,7 @@
 import "vibe:0.1/math" as math;
 requires [capability("capability.invoke")];
 
-// dicksonia-antarctica runtime actuation (biosphere / flora)
+// dicksonia-antarctica runtime botanical actuation (biosphere / flora)
 // Hooks: on_spawn, on_tick, on_trigger, on_macro, summarize_observation.
 
 pure fn clamp(x: f64, lo: f64, hi: f64) -> f64 {
@@ -12,10 +12,11 @@ pure fn clamp(x: f64, lo: f64, hi: f64) -> f64 {
 
 pure fn on_spawn(terrain_y: f64, epoch_year: f64) {
     return {
-        entity_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica",
+        entity_iri: "https://ns.civics.au/entity/taxa/dicksonia-antarctica",
         domain: "biosphere",
+        asset_class: "flora",
         grounded_datum_y_m: terrain_y,
-        mechanism_state: "rest_alert",
+        mechanism_state: "rooted_sway",
         epoch_year: clamp(epoch_year, 2013.0, 2026.0),
         non_violent: true
     };
@@ -23,14 +24,14 @@ pure fn on_spawn(terrain_y: f64, epoch_year: f64) {
 
 pure fn on_tick(speed_ms: f64, time_s: f64, wind_ms: f64) {
     let two_pi = 6.283185307179586;
-    let breath = 0.5 + 0.5 * math.sin(two_pi * 0.35 * time_s);
-    let sway = 0.04 * clamp(wind_ms, 0.0, 18.0) * math.sin(two_pi * 0.25 * time_s);
-    let gait = clamp(speed_ms / 1.5, 0.0, 1.0);
+    let canopy_turgor = 0.5 + 0.5 * math.sin(two_pi * 0.05 * time_s);
+    let foliar_sway = 0.04 * clamp(wind_ms, 0.0, 18.0) * math.sin(two_pi * 0.25 * time_s);
+    let breeze_load = clamp(speed_ms / 1.5 + wind_ms / 18.0, 0.0, 1.0);
     return {
-        morph_respiratory_or_service: breath,
-        morph_wind_or_suspension: sway,
-        clip_weight_rest: 1.0 - gait,
-        clip_weight_active: gait
+        morph_canopy_turgor: canopy_turgor,
+        morph_foliar_sway: foliar_sway,
+        clip_weight_rest: 1.0 - breeze_load,
+        clip_weight_active: breeze_load
     };
 }
 
@@ -38,32 +39,33 @@ pure fn on_trigger(trigger_id: f64, distance_m: f64) {
     let proximity = if distance_m < 28.0 { 1.0 } else { 0.0 };
     return {
         trigger_id: trigger_id,
-        proximity_wake: proximity,
-        yield_or_open: proximity,
+        proximity_inspect: proximity,
         non_violent: true
     };
 }
 
 pure fn on_macro(macro_id: f64, season_01: f64) {
+    let pheno = 0.5 + 0.5 * math.sin(6.283185307179586 * season_01);
     return {
         macro_id: macro_id,
         season_01: clamp(season_01, 0.0, 1.0),
-        phenology_or_epoch_blend: clamp(season_01, 0.0, 1.0)
+        phenology_blend: pheno
     };
 }
 
-pure fn summarize_observation(satiety_or_load_01: f64, visitors: f64) {
+pure fn summarize_observation(load_01: f64, visitor_count: f64) {
     return {
-        entity_iri: "https://ecopunk.org/entity/taxa/dicksonia-antarctica",
+        entity_iri: "https://ns.civics.au/entity/taxa/dicksonia-antarctica",
         asset_class: "flora",
-        load_01: clamp(satiety_or_load_01, 0.0, 1.0),
-        visitor_count: visitors,
-        summary: "dicksonia-antarctica nominal; SKL2 rig, EONT triggers, and GTOP sockets addressable"
+        load_01: clamp(load_01, 0.0, 1.0),
+        visitor_count: visitor_count,
+        summary: "dicksonia-antarctica botanical canopy and root collar grounded at y=0"
     };
 }
 
-let sample_spawn = on_spawn(0.0, 2024.0);
-let sample_tick = on_tick(0.4, 1.2, 2.0);
-let sample_trigger = on_trigger(1.0, 12.0);
-let sample_macro = on_macro(1.0, 0.5);
-let sample_summary = summarize_observation(0.7, 1.0);
+let initial_state = on_spawn(0.0, 2026.0);
+let host_step = capability.invoke("biosphere.flora.step_canopy", {
+    entity_iri: "https://ns.civics.au/entity/taxa/dicksonia-antarctica",
+    asset_class: "flora",
+    state: initial_state
+});

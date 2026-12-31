@@ -58,7 +58,7 @@
   "scope": "native readback PNG projection; not model acceptance or an adapter capability receipt",
   "source": {
     "bytes": 4483208,
-    "path": "\\\\?\\C:\\github\\synth\\production\\intenteco-dant-10b-r3\\dicksonia-antarctica.10d",
+    "path": "\\/?/<workspace>/synth/production/intenteco-dant-10b-r3/dicksonia-antarctica.10d",
     "sha256": "cd90153a7aab6a5ebf04e3089fb847a87c720dda568e01222d6c492d3fe648d2"
   },
   "textures": {
