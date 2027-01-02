@@ -61,13 +61,13 @@
   "scope": "native readback PNG projection; not model acceptance or an adapter capability receipt",
   "source": {
     "bytes": 2272064,
-    "path": "\\\\?\\C:\\github\\eco-intent\\dicksonia-antarctica\\dist\\dicksonia-antarctica-pbr.10d",
+    "path": "dicksonia-antarctica/dist/dicksonia-antarctica-pbr.10d",
     "sha256": "2152e77983b078046917352e2246d482defa766e567eae82768f194ac9af5401"
   },
   "textures": {
     "asset_key": "outputs/dicksonia-antarctica-pbr.10d",
     "auto_discovered": true,
-    "hmc_path": "\\\\?\\C:\\github\\eco-intent\\dicksonia-antarctica\\dist\\dicksonia-antarctica.hmc",
+    "hmc_path": "dicksonia-antarctica/dist/dicksonia-antarctica.hmc",
     "hmc_sha256": "47eb6b124ac727ccf82fbeff6c4af73e196dfdd65654c86ee2aed7bdd8320d43",
     "requested": 0,
     "resident": 0
